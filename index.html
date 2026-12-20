@@ -60,5 +60,18 @@ form.addEventListener('submit',function(e){
  window.location.href='https://wa.me/918509966147?text='+encodeURIComponent(message);
 });
 </script>
+ <!-- TotoGo Supabase Connection -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const TOTOGO_SUPABASE_URL = "https://vgaqneurvbjuqqpxhpcu.supabase.co";
+
+const TOTOGO_SUPABASE_KEY = "sb_publishable_LLZzr3yEStXhLWeS535yXw_N2UQ2q4a";
+
+window.totogoSupabase = window.supabase.createClient(
+    TOTOGO_SUPABASE_URL,
+    TOTOGO_SUPABASE_KEY
+);
+</script>
 </body>
 </html>
