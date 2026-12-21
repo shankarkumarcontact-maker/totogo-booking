@@ -256,5 +256,53 @@ document.getElementById("admin-forgot-password")
     ? error.message
     : "Password reset email sent. Check your inbox.";
 });
+  
+// Show password reset form when recovery link is opened
+window.totogoSupabase.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    document.getElementById("admin-reset-section").style.display = "block";
+    document.getElementById("admin-login-message").textContent =
+      "Enter your new password below.";
+  }
+});
+
+// Update admin password
+document.getElementById("update-admin-password")
+.addEventListener("click", async function () {
+
+  const newPassword =
+    document.getElementById("new-admin-password").value;
+
+  const confirmPassword =
+    document.getElementById("confirm-admin-password").value;
+
+  const message =
+    document.getElementById("admin-reset-message");
+
+  if (newPassword.length < 6) {
+    message.textContent = "Password must be at least 6 characters.";
+    return;
+  }
+
+  if (newPassword !== confirmPassword) {
+    message.textContent = "Passwords do not match.";
+    return;
+  }
+
+  message.textContent = "Updating password...";
+
+  const { error } = await window.totogoSupabase.auth.updateUser({
+    password: newPassword
+  });
+
+  if (error) {
+    message.textContent = error.message;
+  } else {
+    message.textContent = "Password updated successfully! You can now login.";
+    document.getElementById("new-admin-password").value = "";
+    document.getElementById("confirm-admin-password").value = "";
+  }
+});
+  
 </script></body>
 </html>
