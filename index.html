@@ -73,5 +73,76 @@ window.totogoSupabase = window.supabase.createClient(
     TOTOGO_SUPABASE_KEY
 );
 </script>
+ 
+<section style="max-width:500px;margin:30px auto;padding:20px;background:#f4f7fb;border-radius:12px;color:#172033;">
+  <h2>🚖 TotoGo Driver Registration</h2>
+  <p>Register your Toto with TotoGo.</p>
+
+  <form id="totogo-driver-registration">
+    <label>Full Name</label>
+    <input name="full_name" required minlength="2"
+      placeholder="Enter your full name"
+      style="width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
+
+    <label>Mobile Number</label>
+    <input name="mobile" type="tel" inputmode="numeric"
+      pattern="[0-9]{10}" maxlength="10" required
+      placeholder="10-digit mobile number"
+      style="width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
+
+    <label>Village / Address</label>
+    <input name="village_address" required
+      placeholder="Enter your village"
+      style="width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
+
+    <label>Toto Vehicle Number (optional)</label>
+    <input name="vehicle_number"
+      placeholder="Enter vehicle number"
+      style="width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
+
+    <button type="submit"
+      style="width:100%;padding:14px;background:#087bdb;color:white;border:0;border-radius:8px;font-weight:bold;">
+      Register Now
+    </button>
+  </form>
+
+  <p id="totogo-driver-message" role="status"></p>
+</section>
+
+<script>
+document.getElementById("totogo-driver-registration")
+.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const form = event.target;
+  const message = document.getElementById("totogo-driver-message");
+  const button = form.querySelector("button");
+
+  button.disabled = true;
+  message.textContent = "Submitting registration...";
+
+  try {
+    const values = Object.fromEntries(new FormData(form));
+
+    const { data, error } =
+      await window.totogoSupabase.functions.invoke(
+        "register-driver",
+        { body: values }
+      );
+
+    if (error) throw error;
+
+    message.textContent = data.message || "Registration successful!";
+    form.reset();
+
+  } catch (error) {
+    console.error(error);
+    message.textContent = "Registration failed. Please try again.";
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+ 
 </body>
 </html>
