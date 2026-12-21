@@ -144,5 +144,68 @@ document.getElementById("totogo-driver-registration")
 });
 </script>
  
-</body>
+
+<section style="max-width:500px;margin:30px auto;padding:20px;background:#eef3fa;border-radius:12px;color:#172033;">
+  <h2>🔐 TotoGo Admin Login</h2>
+  <p>Only authorised admin can access.</p>
+
+  <form id="totogo-admin-login">
+    <label>Email Address</label>
+    <input type="email" id="admin-email" required
+      placeholder="Enter admin email"
+      style="width:100%;padding:12px;margin:10px 0;box-sizing:border-box;">
+
+    <label>Password</label>
+    <input type="password" id="admin-password" required
+      placeholder="Enter password"
+      style="width:100%;padding:12px;margin:10px 0;box-sizing:border-box;">
+
+    <button type="submit"
+      style="width:100%;padding:14px;background:#087bdb;color:white;border:0;border-radius:8px;">
+      Login
+    </button>
+  </form>
+
+  <p id="admin-login-message"></p>
+</section>
+
+<script>
+document.getElementById("totogo-admin-login")
+.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const message = document.getElementById("admin-login-message");
+  const email = document.getElementById("admin-email").value.trim();
+  const password = document.getElementById("admin-password").value;
+
+  message.textContent = "Checking login...";
+
+  try {
+    const { data, error } =
+      await window.totogoSupabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) throw error;
+
+    const { data: admin, error: adminError } =
+      await window.totogoSupabase
+        .from("admin_users")
+        .select("email")
+        .eq("user_id", data.user.id)
+        .maybeSingle();
+
+    if (adminError || !admin) {
+      await window.totogoSupabase.auth.signOut();
+      throw new Error("You are not an authorised admin.");
+    }
+
+    message.textContent = "Admin login successful!";
+
+  } catch (error) {
+    message.textContent = error.message || "Login failed.";
+  }
+});
+</script></body>
 </html>
