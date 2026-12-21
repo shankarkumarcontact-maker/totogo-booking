@@ -165,6 +165,12 @@ document.getElementById("totogo-driver-registration")
       Login
     </button>
   </form>
+ 
+<button type="button" id="admin-forgot-password"
+style="background:none;border:0;color:blue;padding:10px;cursor:pointer;">
+Forgot Password?
+</button>
+ 
 
   <p id="admin-login-message"></p>
 </section>
@@ -206,6 +212,28 @@ document.getElementById("totogo-admin-login")
   } catch (error) {
     message.textContent = error.message || "Login failed.";
   }
+});
+
+
+document.getElementById("admin-forgot-password")
+.addEventListener("click", async function() {
+  const email = document.getElementById("admin-email").value.trim();
+  const message = document.getElementById("admin-login-message");
+
+  if (!email) {
+    message.textContent = "Please enter your admin email first.";
+    return;
+  }
+
+  message.textContent = "Sending password reset email...";
+
+  const { error } = await window.totogoSupabase.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + window.location.pathname
+  });
+
+  message.textContent = error
+    ? error.message
+    : "Password reset email sent. Check your inbox.";
 });
 </script></body>
 </html>
